@@ -6,7 +6,7 @@
 | ------------------------------------------ | -------------------------------------- | ---------------------------------------------------- |
 | [`Setup/`](#setup--六脚本无人值守部署套件) | 六脚本无人值守部署套件（UNIFIED v2）   | 新 VPS 一把梭：env → DDNS → 代理 → 探针 → SSH        |
 | [`ToolBox/`](#toolbox--交互式运维工具箱)   | 交互式运维菜单（v3.0.0）               | 日常点点点：BBR / swap / Caddy / Aria2 / 解压 / 测速 |
-| [`Script/`](#script--备份脚本)             | Docker Compose 备份脚本（v1.1）        | 定期备份 compose 项目                                |
+| [`Script/`](#script--备份脚本)             | 备份脚本：Compose 项目（v1.1）+ MySQL（v1.0） | 定期备份 compose 项目与数据库                        |
 | [`config/`](#config--配置模板)             | 配置模板（soga / XrayR / aria2 / env） | 单独装机时抄作业                                     |
 
 > [!NOTE]
@@ -70,15 +70,22 @@ bash <(curl -fsSL https://raw.githubusercontent.com/RexLee0929/VPS/main/ToolBox/
 
 ## Script/ — 备份脚本
 
-`backup.sh` v1.1：Docker Compose 项目备份 —— 停服务 → rsync 到临时目录 → 起服务 → pigz / zip 压缩，失败保留现场不清理。`-c no` 可当纯目录备份用。
+两个独立备份脚本：`backup.sh` v1.1 备份 Docker Compose 项目 / 普通目录（停服务 → rsync → 起服务 → 压缩校验，失败自动把 compose 拉起来）；`mysql-backup.sh` v1.0 备份 MySQL/MariaDB（本机或 Docker 容器，`mysqldump --single-transaction` 一致性快照，校验后原子改名，不自动清理旧备份）。完整参数、恢复步骤与注意事项见 [`Script/README.md`](Script/README.md)。
 
 ```bash
-curl -fsSL -o backup.sh https://raw.githubusercontent.com/RexLee0929/VPS/main/Script/backup.sh
+# Docker Compose 项目（自动 down/up）
+curl -fsSL -O https://raw.githubusercontent.com/RexLee0929/VPS/main/Script/backup.sh
 bash backup.sh -b /home/SiteProxy       # compose 项目（自动 down/up）
 bash backup.sh -b /data/static -c no    # 纯目录备份
+
+# MySQL / MariaDB（密码文件第一行即密码）
+curl -fsSL -O https://raw.githubusercontent.com/RexLee0929/VPS/main/Script/mysql-backup.sh
+printf '%s\n' '你的密码' > /root/.mysql_backup_pwd && chmod 600 /root/.mysql_backup_pwd
+bash mysql-backup.sh -u backup -a /root/.mysql_backup_pwd
 ```
 
-常用参数：`-f` 输出目录（默认 `/home/Backup`）、`-z` 压缩格式（`tar.gz` / `zip`，zip 缺失自动回退）、`-d` 成功后是否清理临时目录、`-l` 日志文件。
+- `backup.sh` 常用参数：`-f` 输出目录（默认 `/home/Backup`）、`-z` 压缩格式（`tar.gz` / `zip`，zip 缺失自动回退）、`-d` 成功后是否清理临时目录、`-l` 日志文件、`-k` 旧备份保留天数、`-c no` 当纯目录备份用。
+- `mysql-backup.sh` 常用参数：`-b` 库（`all` 或 `db1,db2`）、`-f` 输出目录（默认 `/home/Backup/MySQL`）、`-z` 格式（`gz` / `plain`）、`-m auto|local|docker`、`-c` 容器名、`-H` 帮助；支持 crontab 定时运行。
 
 ## config/ — 配置模板
 
@@ -87,7 +94,8 @@ bash backup.sh -b /data/static -c no    # 纯目录备份
 | `env_vps.txt`                     | `vps.env` 键集模板：`cf_key` / `cf_email` / `domain1` / `domain2` / `v2board_webapi_*` / `nezha_*` / `ssh_*` / `pubkey_<名字>` |
 | `soga.conf`                       | soga 总配置参考（webapi / db 双对接、DNS 策略、动态限速、redis） |
 | `soga-ss.conf`、`soga-vmess.conf` | `proxy.sh --action=config` 实际拉取的 ss / vmess 实例配置    |
-| `xrayr.yml`                       | XrayR 配置参考（NewV2board 面板对接）                        |
+| `xrayr.yml`                       | XrayR 配置参考（NewV2board 面板对接，含完整注释）            |
+| `config.yml`                      | XrayR 精简配置模板（无注释版，与 `xrayr.yml` 同源）          |
 | `aria2.conf`                      | P3TERX aria2 配置（410 行注释版）                            |
 | `conf.ini`                        | Cloudreve 配置                                               |
 | `df`                              | FinalShell 增强：`df` 默认过滤 overlay 类型（docker 挂载路径），ToolBox 系统菜单 7 会装它 |
@@ -106,10 +114,9 @@ bash backup.sh -b /data/static -c no    # 纯目录备份
 - **Cloudflare 橙云有端口白名单**：只放行 HTTP `80/8080/8880/2052/2082/2086/2095` + HTTPS `443/2053/2083/2087/2096/8443`；管理端口（如 5666/5667）开橙云必失败。`start.sh` 对 A/AAAA 记录固定传 `--proxy=false`，面板里手工开的橙云会被每轮覆盖。
 - **soga 改完配置必须 `restart`**：`soga start` 对已在运行的实例是空操作，不重读 `soga.conf`；`proxy.sh` 已按 `restart` 实现。
 - **SSH 有锁门风险**：改端口前先放行新端口，关密码登录前先确认公钥能登；`ssh.sh` 改前自动备份、改后 `sshd -t -f` 校验通过才重启。
-- `Setup/README.md`、`ToolBox/README.md` 中少数快速开始命令仍是旧路径 `sh/...`（仓库 2026-10-16 已调整为 `Setup/`、`ToolBox/`），**以本页为准**。
 
 ---
 
 本仓库脚本按原样提供，涉及第三方脚本（BBR、融合怪、哪吒、soga、XrayR 等）的版权与行为归各自上游，使用前请自行 review。欢迎 issue 交流。
 
-*最后更新：2026-10-16*
+*最后更新：2026-12-26*

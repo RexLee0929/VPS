@@ -3,8 +3,8 @@
 `toolbox.sh` 是一个**交互式 VPS 运维工具箱**：BBR、时区、swap、Caddy、哪吒探针、Aria2、压缩/解压、流媒体与游戏延迟检测等常用操作收进菜单，点数字即可完成。单文件、零依赖配置，下载即可运行。
 
 - 版本：v3.0.0（2026-10-16 重构版，替代旧版 3453 行菜单脚本）
-- 仓库位置：`sh/toolbox.sh`；本文档对应仓库 `sh/README-toolbox.md`
-- 与 `sh/README.md`（六脚本无人值守部署套件）**互不依赖**：本工具箱是纯交互式日常运维，不读写那套脚本的任何文件
+- 仓库位置：`ToolBox/toolbox.sh`；本文档对应仓库 `ToolBox/README.md`
+- 与 `Setup/README.md`（六脚本无人值守部署套件）**互不依赖**：本工具箱是纯交互式日常运维，不读写那套脚本的任何文件
 
 > [!NOTE]
 > 旧版用户注意：菜单编号与旧版**完全一致**（系统 1-9 / 软件 1-12 / 科学上网 1-4，各子菜单编号也未变），肌肉记忆不受影响；变化全在内部——详见 [第 10 节](#10-v300-重构说明相对旧版的变化)。
@@ -41,14 +41,14 @@
 推荐先落盘再运行（可以先 review 一遍脚本）：
 
 ```bash
-curl -fsSL -o toolbox.sh https://raw.githubusercontent.com/RexLee0929/VPS/main/sh/toolbox.sh
+curl -fsSL -o toolbox.sh https://raw.githubusercontent.com/RexLee0929/VPS/main/ToolBox/toolbox.sh
 bash toolbox.sh
 ```
 
 也可以一行直接跑：
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/RexLee0929/VPS/main/sh/toolbox.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/RexLee0929/VPS/main/ToolBox/toolbox.sh)
 ```
 
 想先看看每个菜单会执行什么命令、不改动系统？加 `--dry-run`：
@@ -205,7 +205,7 @@ unzip、7zip、rar 三个菜单结构完全相同（1-8 编号一致）：
 | ------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | 正确性 | 17 个功能性 bug：`cmd=` 后带空格致 screen 批量解压不可用、rar 分支变量转义错、aria2 修复写空文件毁服务、screen 菜单误跳 nano、fstab 误删行且缺 `sw` 选项、Caddy 删除多删一行、哪吒删除不校验序号等 | 全部修复，并有自动化测试覆盖                                 |
 | 入口   | 无 shebang，`sh toolbox.sh` 直接语法错误                     | shebang + bash 版本守卫 + 自动 re-exec                       |
-| 结构   | 菜单靠函数递归（误输入还会双重递归），24 处重复系统检测，3 份约 150 行的重复压缩包菜单 | 数据驱动菜单引擎（while 循环）+ 包管理器抽象 + 单一压缩包驱动，代码 3453 → 2132 行 |
+| 结构   | 菜单靠函数递归（误输入还会双重递归），24 处重复系统检测，3 份约 150 行的重复压缩包菜单 | 数据驱动菜单引擎（while 循环）+ 包管理器抽象 + 单一压缩包驱动，代码 3453 → 2138 行 |
 | 安全   | 明文 HTTP 下载安装器、`--no-check-certificate`、密码进 `ps`、改系统文件从不备份 | HTTPS、去掉跳过证书校验、临时脚本承载密码、改动前自动备份    |
 | 体验   | 黑字「卸载」选项在深色终端不可见、CJK 表格列宽错位、正常退出返回 1 | 灰色替代、CJK 列宽按显示宽度计算、退出码规范化               |
 | 可观测 | 无预览能力                                                   | `--dry-run` / `--verbose` / `--self-update`                  |

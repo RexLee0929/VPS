@@ -827,7 +827,7 @@ locate_ddns() {
       return 0
     fi
     DDNS_SH="$(mktemp)"
-    download "${REPO_RAW}/sh/ddns.sh" "$DDNS_SH" || die "下载 ddns.sh 失败"
+    download "${REPO_RAW}/Setup/ddns.sh" "$DDNS_SH" || die "下载 ddns.sh 失败"
     chmod +x "$DDNS_SH"
   fi
   grep -q 'UNIFIED v2' "$DDNS_SH" 2>/dev/null && DDNS_IS_V2=1
@@ -892,7 +892,7 @@ locate_helper() {
   fi
   if [ -z "$HELPER_PATH" ] && [ "$DRY_RUN" -eq 0 ]; then
     HELPER_PATH="$(mktemp)"
-    download "${REPO_RAW}/sh/$name" "$HELPER_PATH" \
+    download "${REPO_RAW}/Setup/$name" "$HELPER_PATH" \
       || { err "下载 $name 失败"; rm -f "$HELPER_PATH"; HELPER_PATH=""; return 1; }
     chmod +x "$HELPER_PATH" 2>/dev/null || true
   fi

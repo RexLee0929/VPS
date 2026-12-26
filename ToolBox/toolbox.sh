@@ -50,7 +50,7 @@ IFS=$' \t\n'
 # ---- 1. 常量 ------------------------------------------------------------------
 SCRIPT_NAME="toolbox.sh"
 SCRIPT_VERSION="3.0.0"
-REPO_RAW="https://raw.githubusercontent.com/RexLee0929/VPS/main/sh"
+REPO_RAW="https://raw.githubusercontent.com/RexLee0929/VPS/main/ToolBox"
 FS_DF_URL="https://github.com/RexLee0929/VPS/raw/main/config/df"
 RAR_VERSION="623"   # 升级 rar 只需改这一行（rarlinux-x64-<ver>.tar.gz）
 

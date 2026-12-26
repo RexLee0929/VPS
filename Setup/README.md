@@ -90,7 +90,7 @@
 ### 2.1 快速开始
 
 ```bash
-curl -L "https://raw.githubusercontent.com/RexLee0929/VPS/main/sh/start.sh" -o start.sh
+curl -fsSL "https://raw.githubusercontent.com/RexLee0929/VPS/main/Setup/start.sh" -o start.sh
 chmod +x start.sh
 
 # 先看一眼会做什么（强烈建议）
@@ -294,7 +294,7 @@ VPS_SSH_MAX_AUTH_TRIES  VPS_SSH_PUBKEY_AUTH  VPS_SSH_PUBKEY  VPS_SSH_CONFIG  VPS
 `--mode=compact` 只输出一行，适合进日志：
 
 ```cron
-*/2 * * * * /root/sh/ddns.sh --key "TOKEN" --domain "example.com" --prefix "home" \
+*/2 * * * * /root/Setup/ddns.sh --key "TOKEN" --domain "example.com" --prefix "home" \
   --type A --proxy false --mode compact >> /root/ddns.log 2>&1
 ```
 
@@ -508,7 +508,7 @@ for f in *.sh; do
   printf '%-10s ' "$f"
   sed -n "${b},${e}p" "$f" | grep -v '^SCRIPT_VERSION=' | md5sum
 done
-# 期望六行完全相同：8e2e9b3e0207667886b82efd1f1adc5e
+# 期望六行完全相同：fb1d8d45554234cae38c6b175afaed48（在 Setup/ 目录下执行）
 ```
 
 带 `SCRIPT_VERSION` 原样算时按版本分组（六份之间的差异只有这一行）：
@@ -606,4 +606,4 @@ done
 
 ---
 
-*最后更新：2026-10-16*
+*最后更新：2026-12-26*
