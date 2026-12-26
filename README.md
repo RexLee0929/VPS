@@ -6,7 +6,7 @@
 | ------------------------------------------ | -------------------------------------- | ---------------------------------------------------- |
 | [`Setup/`](#setup--六脚本无人值守部署套件) | 六脚本无人值守部署套件（UNIFIED v2）   | 新 VPS 一把梭：env → DDNS → 代理 → 探针 → SSH        |
 | [`ToolBox/`](#toolbox--交互式运维工具箱)   | 交互式运维菜单（v3.0.0）               | 日常点点点：BBR / swap / Caddy / Aria2 / 解压 / 测速 |
-| [`Script/`](#script--备份脚本)             | 备份脚本：Compose 项目（v1.1）+ MySQL（v1.0） | 定期备份 compose 项目与数据库                        |
+| [`Script/`](#script--备份与清理脚本)       | 备份与清理脚本：Compose 项目（v1.1）+ MySQL（v1.0）+ code-server 卸载（v1.0） | 定期备份 compose 项目与数据库；卸载 code-server 并清残留 |
 | [`config/`](#config--配置模板)             | 配置模板（soga / XrayR / aria2 / env） | 单独装机时抄作业                                     |
 
 > [!NOTE]
@@ -68,9 +68,9 @@ bash <(curl -fsSL https://raw.githubusercontent.com/RexLee0929/VPS/main/ToolBox/
 
 常用开关：`--dry-run`（演练，只打印不落地）、`--yes`、`--no-color`、`--self-update`（自动升级）。完整菜单逐项说明、压缩包驱动与安全机制见 [`ToolBox/README.md`](ToolBox/README.md)；重构前后的问题清单与架构对比见 [`ToolBox/toolbox重构报告-20261016.html`](ToolBox/toolbox重构报告-20261016.html)。
 
-## Script/ — 备份脚本
+## Script/ — 备份与清理脚本
 
-两个独立备份脚本：`backup.sh` v1.1 备份 Docker Compose 项目 / 普通目录（停服务 → rsync → 起服务 → 压缩校验，失败自动把 compose 拉起来）；`mysql-backup.sh` v1.0 备份 MySQL/MariaDB（本机或 Docker 容器，`mysqldump --single-transaction` 一致性快照，校验后原子改名，不自动清理旧备份）。完整参数、恢复步骤与注意事项见 [`Script/README.md`](Script/README.md)。
+三个独立脚本：`backup.sh` v1.1 备份 Docker Compose 项目 / 普通目录（停服务 → rsync → 起服务 → 压缩校验，失败自动把 compose 拉起来）；`mysql-backup.sh` v1.0 备份 MySQL/MariaDB（本机或 Docker 容器，`mysqldump --single-transaction` 一致性快照，校验后原子改名，不自动清理旧备份）；`code-server-uninstall.sh` v1.0 卸载 code-server 并清掉残留（覆盖 deb/rpm、独立版、npm、Docker，默认预演，`--apply` 才执行）。完整参数、恢复步骤与注意事项见 [`Script/README.md`](Script/README.md)。
 
 ```bash
 # Docker Compose 项目（自动 down/up）
@@ -82,10 +82,16 @@ bash backup.sh -b /data/static -c no    # 纯目录备份
 curl -fsSL -O https://raw.githubusercontent.com/RexLee0929/VPS/main/Script/mysql-backup.sh
 printf '%s\n' '你的密码' > /root/.mysql_backup_pwd && chmod 600 /root/.mysql_backup_pwd
 bash mysql-backup.sh -u backup -a /root/.mysql_backup_pwd
+
+# code-server 卸载与残留清理（默认预演，核对后加 --apply）
+curl -fsSL -O https://raw.githubusercontent.com/RexLee0929/VPS/main/Script/code-server-uninstall.sh
+sudo bash code-server-uninstall.sh
+sudo bash code-server-uninstall.sh --apply
 ```
 
 - `backup.sh` 常用参数：`-f` 输出目录（默认 `/home/Backup`）、`-z` 压缩格式（`tar.gz` / `zip`，zip 缺失自动回退）、`-d` 成功后是否清理临时目录、`-l` 日志文件、`-k` 旧备份保留天数、`-c no` 当纯目录备份用。
 - `mysql-backup.sh` 常用参数：`-b` 库（`all` 或 `db1,db2`）、`-f` 输出目录（默认 `/home/Backup/MySQL`）、`-z` 格式（`gz` / `plain`）、`-m auto|local|docker`、`-c` 容器名、`-H` 帮助；支持 crontab 定时运行。
+- `code-server-uninstall.sh` 开关：`--apply` 执行（默认 dry-run）、`--no-backup` 跳过配置备份（默认备份到 `/root/code-server-backup-<时间>.tar.gz`）；需 root 运行，执行前自动停服务、结束进程并清理包管理器 / Docker / 用户目录残留。
 
 ## config/ — 配置模板
 
