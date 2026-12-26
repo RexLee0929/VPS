@@ -6,7 +6,7 @@
 | ------------------------------------------ | -------------------------------------- | ---------------------------------------------------- |
 | [`Setup/`](#setup--六脚本无人值守部署套件) | 六脚本无人值守部署套件（UNIFIED v2）   | 新 VPS 一把梭：env → DDNS → 代理 → 探针 → SSH        |
 | [`ToolBox/`](#toolbox--交互式运维工具箱)   | 交互式运维菜单（v3.0.0）               | 日常点点点：BBR / swap / Caddy / Aria2 / 解压 / 测速 |
-| [`Script/`](#script--备份脚本)             | Docker Compose 备份脚本（v5.2）        | 定期备份 compose 项目                                |
+| [`Script/`](#script--备份脚本)             | Docker Compose 备份脚本（v1.1）        | 定期备份 compose 项目                                |
 | [`config/`](#config--配置模板)             | 配置模板（soga / XrayR / aria2 / env） | 单独装机时抄作业                                     |
 
 > [!NOTE]
@@ -70,7 +70,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/RexLee0929/VPS/main/ToolBox/
 
 ## Script/ — 备份脚本
 
-`backup.sh` v5.2：Docker Compose 项目备份 —— 停服务 → rsync 到临时目录 → 起服务 → pigz / zip 压缩，失败保留现场不清理。`-c no` 可当纯目录备份用。
+`backup.sh` v1.1：Docker Compose 项目备份 —— 停服务 → rsync 到临时目录 → 起服务 → pigz / zip 压缩，失败保留现场不清理。`-c no` 可当纯目录备份用。
 
 ```bash
 curl -fsSL -o backup.sh https://raw.githubusercontent.com/RexLee0929/VPS/main/Script/backup.sh
